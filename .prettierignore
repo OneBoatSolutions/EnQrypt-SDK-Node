@@ -1,0 +1,6 @@
+dist
+coverage
+temp
+local
+.claude
+package-lock.json

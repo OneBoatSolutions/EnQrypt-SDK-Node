@@ -1,0 +1,53 @@
+{
+  "name": "@cipherion/enqrypt",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "description": "Field-level encryption for Node.js, through the EnQrypt engine on your own server",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OneBoatSolutions/EnQrypt-SDK-Node.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "test:real": "node --test test/real/engine.ts",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**\" --test-coverage-lines=90 --test-coverage-branches=90 \"test/**/*.test.ts\"",
+    "check:package": "publint --strict && attw --pack . --profile esm-only && node test/package.mjs"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.6",
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.8",
+    "eslint": "10.17.0",
+    "fast-check": "5.0.1",
+    "prettier": "3.10.3",
+    "publint": "0.3.25",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
+  }
+}
