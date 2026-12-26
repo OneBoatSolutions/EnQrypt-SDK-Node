@@ -50,8 +50,8 @@ jobs:
       - run: npm ci
       - run: npm run coverage
 
+  # On every pull request, because the check of the pipe's owner exists only on Windows.
   test-windows:
-    if: github.base_ref == 'main'
     runs-on: windows-2025
     timeout-minutes: 15
     permissions:
