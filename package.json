@@ -22,7 +22,8 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
-    "src"
+    "src",
+    "native/*.node"
   ],
   "sideEffects": false,
   "publishConfig": {
@@ -30,6 +31,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "build:native": "node native/build.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",

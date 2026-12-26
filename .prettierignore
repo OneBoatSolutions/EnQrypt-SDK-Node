@@ -4,3 +4,4 @@ temp
 local
 .claude
 package-lock.json
+native/target
