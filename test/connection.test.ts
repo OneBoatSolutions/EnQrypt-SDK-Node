@@ -290,7 +290,7 @@ test("an engine that can't be trusted is sent nothing, not even hello", async ()
   const engine = await start();
   const place = {
     ...placeOf(engine),
-    check: () => Promise.reject(new EnQryptError("CANNOT_CONNECT", "not trusted")),
+    connect: () => Promise.reject(new EnQryptError("CANNOT_CONNECT", "not trusted")),
   };
   const enq = clientAt(place);
   await assert.rejects(enq.encrypt("a"), hasCode("CANNOT_CONNECT", /^not trusted$/));
@@ -300,7 +300,7 @@ test("an engine that can't be trusted is sent nothing, not even hello", async ()
 test("an engine for another account says so", async () => {
   const engine = await start();
   const denied = Object.assign(new Error("denied"), { code: "EACCES" });
-  const enq = clientAt({ ...placeOf(engine), check: () => Promise.reject(denied) });
+  const enq = clientAt({ ...placeOf(engine), connect: () => Promise.reject(denied) });
   await assert.rejects(enq.encrypt("a"), hasCode("CANNOT_CONNECT", /account/));
 });
 
@@ -308,13 +308,8 @@ test("a program with a client and no work left ends by itself", async () => {
   const engine = await start();
   const module = new URL("./fake-engine.ts", import.meta.url).href;
   const program = `
-    import { clientAt } from ${JSON.stringify(module)};
-    const place = {
-      list: () => Promise.resolve(["a"]),
-      address: () => ${JSON.stringify(engine.address)},
-      check: () => Promise.resolve(),
-    };
-    const enq = clientAt(place, { timeout: 60000 });
+    import { clientAt, placeAt } from ${JSON.stringify(module)};
+    const enq = clientAt(placeAt(${JSON.stringify(engine.address)}), { timeout: 60000 });
     console.log(await enq.decrypt(await enq.encrypt("done")));
   `;
   const run = promisify(execFile)(

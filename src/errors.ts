@@ -7,7 +7,8 @@
  * - `NOT_READY`: a person must act, on the dashboard or the server. See `reason`.
  * - `UNAVAILABLE`: Cipherion can't be reached, or there are too many requests. Try again later.
  * - `CANNOT_CONNECT`: there is no engine to talk to, or no time left. Try again later.
- * - `INCOMPATIBLE`: the SDK and the engine don't understand each other. Update the one named.
+ * - `INCOMPATIBLE`: the SDK and the engine don't understand each other: update the one named. Or
+ *   the SDK can't work with this kind of computer.
  * - `CLOSED`: `close()` was called on this client before.
  */
 export type EnQryptErrorCode =

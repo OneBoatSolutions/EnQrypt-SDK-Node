@@ -12,7 +12,12 @@ try {
   const [packed] = Object.values(JSON.parse(run(`npm pack --json --pack-destination "${folder}"`)));
   const strange = packed.files
     .map((file) => file.path)
-    .filter((path) => !/^(dist\/|src\/|package\.json$|README\.md$|LICENSE$)/.test(path));
+    .filter(
+      (path) =>
+        !/^(dist\/|src\/|native\/pipe-win32-x64\.node$|package\.json$|README\.md$|LICENSE$)/.test(
+          path,
+        ),
+    );
   if (strange.length > 0) {
     throw new Error(`these files must not be published: ${strange.join(", ")}`);
   }
@@ -25,6 +30,10 @@ import { EnQryptError } from "@cipherion/enqrypt";
 const required = createRequire(import.meta.url)("@cipherion/enqrypt");
 if (required.EnQryptError !== EnQryptError) throw new Error("import and require differ");
 if (new EnQryptError("REFUSED", "x").code !== "REFUSED") throw new Error("it does not work");
+if (process.platform === "win32") {
+  const { loadNative } = await import(new URL("connection/pipe.js", import.meta.resolve("@cipherion/enqrypt")));
+  if (loadNative()("\\\\\\\\.\\\\pipe\\\\not-there", "S-1-5-18") !== -2) throw new Error("the native part does not work");
+}
 `,
   );
   run("node both.mjs", folder);

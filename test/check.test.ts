@@ -79,15 +79,7 @@ test("only names that an instance can have are looked at", async () => {
 });
 
 test("where this system's engines listen", async () => {
-  const windows = process.platform === "win32";
-  assert.equal(
-    systemPlace.address("billing"),
-    windows ? "\\\\.\\pipe\\enqrypt-engine-billing" : "/run/enqrypt/apps/billing/socket",
-  );
   assert.ok(Array.isArray(await systemPlace.list()));
-  if (windows) {
-    await systemPlace.check("billing");
-  } else {
-    await assert.rejects(systemPlace.check("not-there"));
-  }
+  const { signal } = new AbortController();
+  await assert.rejects(systemPlace.connect("not-there", signal), { code: "ENOENT" });
 });

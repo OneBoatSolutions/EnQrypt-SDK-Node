@@ -68,4 +68,11 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm ci
+      - run: cargo fmt --check
+        working-directory: native
+      - run: cargo clippy --release --locked --target x86_64-pc-windows-msvc -- -D warnings
+        working-directory: native
+      - run: npm run build:native
       - run: npm test
+      - run: npm run build
+      - run: npm run check:package

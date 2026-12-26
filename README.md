@@ -8,7 +8,7 @@ The SDK is a thin library inside your app. It holds no keys, does no cryptograph
 
 ## What you need
 
-- Node.js 22.13 or later.
+- Node.js 22.13 or later, on Linux or Windows.
 - An EnQrypt engine for your app, running on the same server. `enqrypt status` shows it.
 - Your app ID, from the dashboard.
 
@@ -100,7 +100,8 @@ Every call also takes an `abortSignal`.
 ## Limits
 
 - **A decrypted value is in your program's memory,** and so in reach of whoever controls your program.
-- **Windows: not for production yet.** The SDK can't check there that the pipe belongs to EnQrypt, so another program on the server could pretend to be the engine. On Linux it checks this before it sends anything.
+- **Before it sends anything, the SDK checks that EnQrypt made the socket or pipe,** so that no other program can pretend to be the engine. An administrator of the server still can.
+- **On Windows it needs 64-bit Node on x64.** If you bundle your program, leave this package out of the bundle: a small native file does the check there.
 - **Stored text is longer than the value:** about a third, and 126 characters. Check the size of your columns.
 - **An encrypted column can't be searched, sorted or summed.** The same value gives another text each time.
 - **A document** can hold 1,000 values, not counting `null` and excluded fields, and 120 levels. **A value or a document** can be 16 MB once encrypted.
@@ -133,6 +134,8 @@ npm run lint
 npm run typecheck
 npm run build
 ```
+
+On Windows, run `npm run build:native` before the tests. It builds [the native part](native/src/lib.rs), and needs [Rust](https://rustup.rs) with the Visual Studio build tools.
 
 `npm run test:real` tests with a real engine on your computer: see [test/real/engine.ts](test/real/engine.ts).
 
