@@ -1,13 +1,14 @@
 /** Where this server's engines listen. */
 import { readdir } from "node:fs/promises";
+import { Channel } from "./channel.ts";
 import { checkSocket } from "./check.ts";
+import { openPipe, serviceAccount } from "./pipe.ts";
 
 export interface Place {
   /** The local names of the instances that may be running, in order. */
   list(): Promise<string[]>;
-  address(name: string): string;
-  /** Rejects unless it is certain that the engine listens there. Called before connecting. */
-  check(name: string): Promise<void>;
+  /** Rejects, with nothing sent, unless it is certain that the engine listens there. */
+  connect(name: string, signal: AbortSignal): Promise<Channel>;
 }
 
 /** For tests: an option that no customer can name, because it isn't exported. */
@@ -31,15 +32,18 @@ export async function namesIn(folder: string, prefix: string): Promise<string[]>
 
 const linux: Place = {
   list: () => namesIn(ENGINES, ""),
-  address: (name) => `${ENGINES}/${name}/socket`,
-  check: (name) => checkSocket(linux.address(name)),
+  connect: async (name, signal) => {
+    const socket = `${ENGINES}/${name}/socket`;
+    await checkSocket(socket);
+    return Channel.open(socket, signal);
+  },
 };
 
 const windows: Place = {
   list: () => namesIn(PIPES, PREFIX),
-  address: (name) => PIPES + PREFIX + name,
-  // Node can't ask who owns a pipe. Until a native part does, Windows is for testing only.
-  check: () => Promise.resolve(),
+  // The pipe has the name of the engine's service.
+  connect: async (name, signal) =>
+    Channel.on(await openPipe(PIPES + PREFIX + name, serviceAccount(PREFIX + name), signal)),
 };
 
 export const systemPlace: Place = process.platform === "win32" ? windows : linux;

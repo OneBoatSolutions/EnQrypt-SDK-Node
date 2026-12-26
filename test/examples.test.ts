@@ -19,13 +19,8 @@ const prints: Record<string, string> = {
 
 /** The SDK, but its engine is the fake one. */
 const sdk = `
-  import { clientAt } from ${JSON.stringify(new URL("./fake-engine.ts", import.meta.url).href)};
-  const place = {
-    list: () => Promise.resolve(["a"]),
-    address: () => ${JSON.stringify(engine.address)},
-    check: () => Promise.resolve(),
-  };
-  const EnQrypt = function () { return clientAt(place); };
+  import { clientAt, placeAt } from ${JSON.stringify(new URL("./fake-engine.ts", import.meta.url).href)};
+  const EnQrypt = function () { return clientAt(placeAt(${JSON.stringify(engine.address)})); };
 `;
 
 const folder = new URL("../examples/", import.meta.url);

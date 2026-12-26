@@ -4,6 +4,7 @@ import { createServer, type Server, type Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { EnQrypt } from "../src/client.ts";
+import { Channel } from "../src/connection/channel.ts";
 import { PLACE, type Place } from "../src/connection/place.ts";
 import type { EnQryptOptions } from "../src/settings.ts";
 
@@ -248,8 +249,15 @@ export function placeOf(...engines: FakeEngine[]): Place {
   const names = engines.map((_, i) => String.fromCharCode(97 + i));
   return {
     list: () => Promise.resolve(names),
-    address: (name) => engines[names.indexOf(name)]?.address ?? "",
-    check: () => Promise.resolve(),
+    connect: (name, signal) => Channel.open(engines[names.indexOf(name)]?.address ?? "", signal),
+  };
+}
+
+/** The same for an engine in another program. */
+export function placeAt(address: string): Place {
+  return {
+    list: () => Promise.resolve(["a"]),
+    connect: (_, signal) => Channel.open(address, signal),
   };
 }
 

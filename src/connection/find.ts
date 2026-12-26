@@ -1,5 +1,5 @@
 import { EnQryptError } from "../errors.ts";
-import { Channel } from "./channel.ts";
+import type { Channel } from "./channel.ts";
 import { helloRequest, readHello } from "./hello.ts";
 import type { Place } from "./place.ts";
 
@@ -75,8 +75,7 @@ export async function knock(
   }, HELLO_LIMIT);
   try {
     const both = AbortSignal.any([signal, slow.signal]);
-    await place.check(name);
-    channel = await Channel.open(place.address(name), both);
+    channel = await place.connect(name, both);
     const hello = readHello(await channel.request(helloRequest(versions), both));
     if (hello === undefined) {
       return { kind: "too old" };

@@ -1,0 +1,23 @@
+# The part of the SDK that Node can't do: checking who made a named pipe on Windows. No crates.
+[package]
+name = "enqrypt-pipe"
+version = "0.0.0" # it is only ever a part of the npm package, which has the version
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"

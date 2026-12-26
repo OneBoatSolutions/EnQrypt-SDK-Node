@@ -41,6 +41,11 @@ export class Channel {
     socket.unref();
   }
 
+  /** For a socket that is connected already. */
+  static on(socket: Socket): Channel {
+    return new Channel(socket);
+  }
+
   /** Rejects with Node's own error if nobody listens there, or not to this account. */
   static open(address: string, signal: AbortSignal): Promise<Channel> {
     return new Promise((resolve, reject) => {

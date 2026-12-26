@@ -13,5 +13,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `deepEncrypt` and `deepDecrypt`, for the values in an object or an array. Dates and bytes keep their type.
 - `migrateEncrypt` and `migrateDecrypt`, for many documents.
 - Calls made at the same time are sent to the engine together.
+- On Linux and Windows, it checks that EnQrypt made the socket or pipe before it sends anything.
 - `decimal("12.50")`, to encrypt an exact decimal number.
 - `EnQryptError`, with a `code` for each kind of problem.
