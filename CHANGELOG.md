@@ -16,3 +16,4 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - On Linux and Windows, it checks that EnQrypt made the socket or pipe before it sends anything.
 - `decimal("12.50")`, to encrypt an exact decimal number.
 - `EnQryptError`, with a `code` for each kind of problem.
+- Documentation in `docs/`: a first tutorial, guides, a reference and troubleshooting.
