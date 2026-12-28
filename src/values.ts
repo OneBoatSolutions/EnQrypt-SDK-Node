@@ -117,9 +117,14 @@ export function decodeValue(bytes: Uint8Array, exactNumbers: boolean): Decrypted
   }
 }
 
+/** Whether UTF-8 can hold a text. */
+export function isWhole(value: string): boolean {
+  return !LONE_SURROGATE.test(value);
+}
+
 /** Text that UTF-8 can hold, or an error. */
 export function checkText(value: string): void {
-  if (LONE_SURROGATE.test(value)) {
+  if (!isWhole(value)) {
     throw invalid("the text has half of a surrogate pair, so it can't be stored exactly");
   }
 }

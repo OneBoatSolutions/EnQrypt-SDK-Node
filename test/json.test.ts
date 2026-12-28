@@ -130,6 +130,7 @@ test("what JSON would change without a word is an error, with the field's path",
     [{ a: new Map([[1, 2]]) }, /^a: this kind of object/],
     [{ a: new Set() }, /^a: this kind/],
     [{ a: /x/ }, /^a: this kind/],
+    [{ a: new Error("x") }, /^a: this kind/],
     [{ a: new Uint16Array(2) }, /^a: this kind/],
     [{ a: new Date(NaN) }, /^a: the date is invalid/],
     [{ a: 2n ** 64n }, /^a: a bigint/],
@@ -175,6 +176,18 @@ test("undefined fields are left out, and toJSON is respected", async () => {
     },
   };
   await assert.rejects(enq.deepEncrypt(strange), TypeError);
+});
+
+test("of a class instance, only its own public fields are used", async () => {
+  class Account {
+    owner = "Asha";
+    readonly #pin = "1234";
+    get masked(): string {
+      return this.#pin.replace(/./g, "*");
+    }
+  }
+  const { encrypted } = await enq.deepEncrypt<object>({ account: new Account() });
+  assert.deepEqual((await enq.deepDecrypt(encrypted)).data, { account: { owner: "Asha" } });
 });
 
 test("a field called __proto__ is a field like any other", async () => {
@@ -224,11 +237,14 @@ test("wrong options are an error", async () => {
     { exclude_feilds: ["id"] },
     { exclude_fields: "id" },
     { exclude_patterns: [1] },
+    { exclude_fields: ["id", "Hi 😀".slice(0, 4)] },
+    { exclude_patterns: ["\uDE00*"] },
     { fail_gracefully: "yes" },
   ]) {
     await assert.rejects(enq.deepEncrypt({}, options as never), hasCode("INVALID_SETTINGS"));
     await assert.rejects(enq.deepDecrypt({}, options as never), hasCode("INVALID_SETTINGS"));
   }
+  assert.equal(engine.requests.length, 0);
 });
 
 test("documents at once are one request, unless their paths would change their meaning", async () => {
