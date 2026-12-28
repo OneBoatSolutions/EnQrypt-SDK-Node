@@ -16,6 +16,12 @@ The SDK is a thin library inside your app. It holds no keys, does no cryptograph
 npm install @cipherion/enqrypt
 ```
 
+## Documentation
+
+- **[Getting started](docs/getting-started.md):** from an empty folder to an encrypted value in a database.
+- **[Guides and reference](docs/README.md):** documents, many values, errors, production, testing, existing data, every function and every error.
+- **[How it works](docs/how-it-works.md):** what is protected, and what isn't.
+
 ## The first value
 
 Put your app ID in the program's environment, or in `.env` in the folder where it starts:
