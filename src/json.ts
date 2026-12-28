@@ -7,7 +7,7 @@ import { types } from "node:util";
 import { ExactDecimal } from "./decimal.ts";
 import { EnQryptError } from "./errors.ts";
 import { checkOptions } from "./settings.ts";
-import { checkText, dateToText, encodeValue, exactNumber, textToDate } from "./values.ts";
+import { checkText, dateToText, encodeValue, exactNumber, isWhole, textToDate } from "./values.ts";
 import { brokenAnswer } from "./wire.ts";
 
 /** Which fields stay as they are. */
@@ -86,6 +86,10 @@ export function readRules(options: ExcludeOptions, more: readonly string[] = [])
 function texts(name: string, value: unknown = []): string[] {
   if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) {
     throw new EnQryptError("INVALID_SETTINGS", `${name} must be an array of texts`);
+  }
+  if (!value.every(isWhole)) {
+    // The engine would refuse the whole request, without saying why.
+    throw new EnQryptError("INVALID_SETTINGS", `a text in ${name} has half of a surrogate pair`);
   }
   return [...value];
 }
