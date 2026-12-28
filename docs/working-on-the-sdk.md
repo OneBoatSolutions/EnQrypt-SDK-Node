@@ -72,3 +72,24 @@ These protect the people who use the SDK. A change that breaks one needs a very 
 ## Add a protocol version
 
 Add an adapter beside [v1.ts](../src/adapters/v1.ts), and list it in [versions.ts](../src/adapters/versions.ts). The SDK and the engine then agree on a version that both speak. Don't change an adapter for a version that has been released.
+
+## Release
+
+Nobody publishes from their own computer. [release.yml](../.github/workflows/release.yml) builds the package when a version tag is pushed, and stages it on npm. A second person then looks at it and approves it.
+
+**Once, before the first release:**
+
+1. On GitHub, make an environment named `npm`, and allow only tags that start with `v` to use it. Protect those tags, `main` and `dev`.
+2. On npm, add a trusted publisher for the package: this repository, the workflow `release.yml` and the environment `npm`. Don't allow it to publish directly, only to stage. It expires if nothing is published within 2 days.
+3. On npm, set the package's publishing access to "Require two-factor authentication and disallow tokens".
+
+**Each release:**
+
+1. On `dev`, set the version in `package.json` and `package-lock.json`, and move the changelog's "Unreleased" lines under it. Merge into `main` by pull request.
+2. Run `npm run test:real` on Linux, in Docker and on Windows.
+3. Tag the merge, such as `v0.1.0-beta.1`, and push the tag. A version with a `-` gets npm's tag `beta`, any other gets `latest`.
+4. A second person runs `npm stage list` and `npm stage download <id>`, and looks inside. There must be only `dist/`, `src/`, `native/pipe-win32-x64.node`, `package.json`, `README.md` and `LICENSE`, with no dependencies and no installation scripts. `dist/` must be the same as after `npm ci` and `npm run build` on the tag. The native file differs with every build, so it can't be compared that way.
+5. They run `npm stage approve <id>`, which asks for their second factor. `npm stage reject <id>` throws it away.
+6. Install it in an empty project, on Linux and on Windows, and run the README's first example.
+
+A published version can't be replaced. If one is bad, release a fixed one, then mark the bad one with `npm deprecate`.
