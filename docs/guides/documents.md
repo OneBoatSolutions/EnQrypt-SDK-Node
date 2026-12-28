@@ -62,10 +62,13 @@ In both, `*` stands for any text in a name. Capital letters matter: `ID` isn't `
 | A field that is `undefined`                                               | Left out, as in any JSON                                            |
 | `undefined` in an array                                                   | An error                                                            |
 | An object with a `toJSON` method, such as a `URL` or a MongoDB `ObjectId` | What `toJSON` gives, usually text                                   |
+| An instance of your own class                                             | An object with its public fields only                               |
 | `Map`, `Set`, functions, `NaN`                                            | An error that names the field                                       |
 | An excluded `Date` or `Uint8Array`                                        | Text: a date in ISO form, bytes in base64url. It comes back as text |
 
 The order of an object's fields may change.
+
+⚠️ **Private fields, getters and methods of your own classes are left out,** without an error. If you need them, give the class a `toJSON` method that returns them.
 
 ## When some values can't be decrypted
 
